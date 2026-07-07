@@ -1,0 +1,38 @@
+# Backend ignores
+backend/venv/
+backend/.env
+backend/data/raw/
+backend/data/processed/
+backend/models/saved/*.pkl
+backend/models/saved/*.json
+backend/__pycache__/
+backend/*.pyc
+backend/*.pyo
+backend/*.pyd
+backend/.ipynb_checkpoints/
+*.csv
+
+# Frontend ignores
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+frontend/logs/
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+# General/OS/Editor ignores
+.vscode/
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumps.db
