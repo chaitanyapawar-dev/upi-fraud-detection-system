@@ -1,4 +1,6 @@
- import { useState } from "react";
+import { useState } from "react";
+import { User, ClipboardList } from "lucide-react";
+import BorderGlow from "./components/react-bits/BorderGlow";
 
 const DEFAULT_PROFILE = {
   name: "", upiId: "", phone: "", avgAmount: 500, setupDone: false
@@ -56,57 +58,57 @@ export function ProfileSetup({ onComplete }) {
   };
 
   return (
-    <div style={{ background: "#0a0f1e", minHeight: "100vh",
+    <div style={{ background: "#060b14", minHeight: "100vh",
       display: "flex", alignItems: "center", justifyContent: "center",
-      fontFamily: "'Segoe UI',sans-serif" }}>
-      <div style={{ width: 400 }}>
+      fontFamily: "'Inter', sans-serif" }}>
+      <div style={{ width: 440, padding: 16 }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <div style={{ fontSize: 48 }}>👤</div>
-          <h2 style={{ color: "#60a5fa", margin: 0 }}>Setup Your UPI Profile</h2>
-          <p style={{ color: "#475569", fontSize: 13, margin: "8px 0 0" }}>
+          <div style={{ display: "inline-flex", justifyContent: "center", alignItems: "center", width: 80, height: 80, borderRadius: "50%", background: "rgba(96,165,250,0.1)", color: "#60a5fa", marginBottom: 12 }}>
+            <User size={40} />
+          </div>
+          <h2 style={{ color: "#60a5fa", margin: 0, fontSize: 24, fontWeight: 600 }}>Setup Your UPI Profile</h2>
+          <p style={{ color: "#64748b", fontSize: 13, margin: "8px 0 0" }}>
             Helps AI learn your normal transaction behavior
           </p>
         </div>
-        <div style={{ background: "#1e293b", borderRadius: 16, padding: 28,
-          border: "1px solid #334155" }}>
-          {[["Your Name", "name", "text", "Harshit Choudhary"],
-            ["Your UPI ID", "upiId", "text", "harshit@upi"],
-            ["Phone Number", "phone", "tel", "9876543210"]].map(([label, key, type, ph]) => (
-            <div key={key} style={{ marginBottom: 16 }}>
-              <label style={{ color: "#94a3b8", fontSize: 13,
-                display: "block", marginBottom: 6 }}>{label}</label>
-              <input type={type} value={form[key]} placeholder={ph}
-                onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))}
-                style={{ width: "100%", padding: "11px 14px", borderRadius: 8,
-                  background: "#0f172a", color: "white",
-                  border: "1px solid #334155", fontSize: 14,
-                  boxSizing: "border-box" }} />
+        <BorderGlow
+          edgeSensitivity={30}
+          glowColor="210 100 65"
+          backgroundColor="#0d1526"
+          borderRadius={16}
+          glowRadius={35}
+          glowIntensity={1.0}
+          colors={['#60a5fa', '#3b82f6', '#1d4ed8']}
+        >
+          <div style={{ padding: 28 }}>
+            {[["Your Name", "name", "text", "Harshit Choudhary"],
+              ["Your UPI ID", "upiId", "text", "harshit@upi"],
+              ["Phone Number", "phone", "tel", "9876543210"]].map(([label, key, type, ph]) => (
+              <div key={key} style={{ marginBottom: 16 }}>
+                <label className="field-label">{label}</label>
+                <input type={type} value={form[key]} placeholder={ph}
+                  onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))}
+                  className="field-input" />
+              </div>
+            ))}
+            <div style={{ marginBottom: 24 }}>
+              <label className="field-label">
+                Your Usual Transaction Amount (₹)
+              </label>
+              <input type="number" value={form.avgAmount}
+                onChange={e => setForm(p => ({ ...p, avgAmount: +e.target.value }))}
+                className="field-input" />
+              <p style={{ color: "#475569", fontSize: 11, margin: "6px 0 0" }}>
+                Used to detect unusual amounts for your profile
+              </p>
             </div>
-          ))}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ color: "#94a3b8", fontSize: 13,
-              display: "block", marginBottom: 6 }}>
-              Your Usual Transaction Amount (₹)
-            </label>
-            <input type="number" value={form.avgAmount}
-              onChange={e => setForm(p => ({ ...p, avgAmount: +e.target.value }))}
-              style={{ width: "100%", padding: "11px 14px", borderRadius: 8,
-                background: "#0f172a", color: "white",
-                border: "1px solid #334155", fontSize: 14,
-                boxSizing: "border-box" }} />
-            <p style={{ color: "#475569", fontSize: 11, margin: "4px 0 0" }}>
-              Used to detect unusual amounts for your profile
-            </p>
+            <button onClick={handleSave} disabled={!form.name || !form.upiId}
+              className="btn-pill"
+              style={{ width: "100%", padding: 13, fontSize: 14 }}>
+              Save Profile & Continue →
+            </button>
           </div>
-          <button onClick={handleSave} disabled={!form.name || !form.upiId}
-            style={{ width: "100%", padding: 13,
-              background: (!form.name || !form.upiId) ? "#334155"
-                : "linear-gradient(135deg,#3b82f6,#6366f1)",
-              color: "white", border: "none", borderRadius: 10,
-              fontWeight: "bold", cursor: "pointer", fontSize: 15 }}>
-            Save Profile & Continue →
-          </button>
-        </div>
+        </BorderGlow>
       </div>
     </div>
   );
@@ -119,43 +121,56 @@ export function TransactionHistory() {
     : a === "CHALLENGE" ? "#FFBB28" : "#FF4444";
 
   return (
-    <div style={{ background: "#1e293b", borderRadius: 14,
-      padding: 24, border: "1px solid #334155" }}>
-      <div style={{ display: "flex", justifyContent: "space-between",
-        alignItems: "center", marginBottom: 16 }}>
-        <h3 style={{ color: "#60a5fa", margin: 0 }}>📋 Transaction History</h3>
-        <span style={{ color: "#475569", fontSize: 12 }}>
-          {history.length} transactions
-        </span>
-      </div>
-      {history.length === 0 ? (
-        <div style={{ textAlign: "center", padding: 40, color: "#475569" }}>
-          No transactions yet. Use 💳 Pay tab to start.
+    <BorderGlow
+      edgeSensitivity={20}
+      glowColor="210 50 40"
+      backgroundColor="#0d1526"
+      borderRadius={14}
+      glowRadius={25}
+      glowIntensity={0.6}
+      colors={['#3B82F6', '#60A5FA', '#93C5FD']}
+    >
+      <div style={{ padding: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between",
+          alignItems: "center", marginBottom: 16 }}>
+          <h3 style={{ color: "#60a5fa", margin: 0, fontSize: 16, display: "flex", alignItems: "center", gap: 6 }}>
+            <ClipboardList size={18} />
+            <span>Transaction History</span>
+          </h3>
+          <span style={{ color: "#64748b", fontSize: 12 }}>
+            {history.length} transactions
+          </span>
         </div>
-      ) : (
-        <div style={{ maxHeight: 400, overflowY: "auto" }}>
-          {history.map((t, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between",
-              alignItems: "center", padding: "12px 8px",
-              borderBottom: "1px solid #334155", fontSize: 13 }}>
-              <div>
-                <div style={{ color: "white", fontWeight: "bold" }}>{t.upiId}</div>
-                <div style={{ color: "#475569", fontSize: 11, marginTop: 2 }}>
-                  {new Date(t.timestamp).toLocaleString()}
+        <div className="divider" />
+        {history.length === 0 ? (
+          <div style={{ textAlign: "center", padding: 40, color: "#64748b" }}>
+            No transactions yet. Use Pay tab to start.
+          </div>
+        ) : (
+          <div style={{ maxHeight: 400, overflowY: "auto" }}>
+            {history.map((t, i) => (
+              <div key={i} style={{ display: "flex", justifyContent: "space-between",
+                alignItems: "center", padding: "12px 8px",
+                borderBottom: "1px solid rgba(255,255,255,0.05)", fontSize: 13 }}>
+                <div>
+                  <div style={{ color: "white", fontWeight: "bold" }}>{t.upiId}</div>
+                  <div style={{ color: "#64748b", fontSize: 11, marginTop: 2 }}>
+                    {new Date(t.timestamp).toLocaleString()}
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontWeight: "bold", fontSize: 15, color: "white" }}>₹{t.amount}</div>
+                  <span style={{ background: badgeColor(t.action), color: "white",
+                    borderRadius: 4, padding: "2px 8px",
+                    fontSize: 10, fontWeight: "bold", display: "inline-block", marginTop: 4 }}>
+                    {t.action}
+                  </span>
                 </div>
               </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ fontWeight: "bold", fontSize: 15 }}>₹{t.amount}</div>
-                <span style={{ background: badgeColor(t.action), color: "white",
-                  borderRadius: 4, padding: "2px 8px",
-                  fontSize: 10, fontWeight: "bold" }}>
-                  {t.action}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </BorderGlow>
   );
 }
