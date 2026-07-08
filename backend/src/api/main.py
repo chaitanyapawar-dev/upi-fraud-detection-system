@@ -8,7 +8,7 @@ import os
 import time
 from src.risk_scoring.scorer import get_risk_score
 
-app = FastAPI(title="UPI Fraud Detection API", version="1.0")
+app = FastAPI(title="UPI Fraud Detection API", version="1.0") # Reloaded trigger
 
 app.add_middleware(
     CORSMiddleware,

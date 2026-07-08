@@ -19,7 +19,7 @@ def engineer_features(path="data/processed/cleaned.csv"):
     
     # Save
     df.to_csv("data/processed/features.csv", index=False)
-    print(f"✓ Features saved. Shape: {df.shape}")
+    print(f"Features saved. Shape: {df.shape}")
     print(f"New columns added: amount_log, amount_zscore, is_high_amount, hour, is_night")
     return df
 

@@ -90,8 +90,8 @@ def train_models(path="data/processed/features.csv"):
     with open("models/saved/metrics.json", "w") as f:
         json.dump(metrics, f, indent=2)
 
-    print("\n✓ All models saved!")
-    print("✓ Full metrics written to models/saved/metrics.json")
+    print("\nAll models saved!")
+    print("Full metrics written to models/saved/metrics.json")
     print("\nROC-AUC Summary:")
     for name, auc in results.items():
         print(f"  {name}: {auc:.4f}")

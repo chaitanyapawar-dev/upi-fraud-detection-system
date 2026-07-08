@@ -19,8 +19,10 @@ def load_and_clean(path="data/raw/creditcard.csv"):
     print(f"Missing values: {df.isnull().sum().sum()}")
     
     # Save
+    import os
+    os.makedirs("data/processed", exist_ok=True)
     df.to_csv("data/processed/cleaned.csv", index=False)
-    print("✓ Saved to data/processed/cleaned.csv")
+    print("Saved to data/processed/cleaned.csv")
     return df
 
 if __name__ == "__main__":
