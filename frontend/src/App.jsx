@@ -44,6 +44,36 @@ const USERS = {
   analyst: { password: "analyst123", role: "analyst", name: "Fraud Analyst" },
 };
 
+const STATIC_METRICS = {
+  metrics_source: "static",
+  models: {
+    LogisticRegression: {
+      accuracy: 0.9634,
+      precision: 0.8900,
+      recall: 0.8100,
+      f1_score: 0.8500,
+      roc_auc: 0.9634,
+      inference_time_ms: 0.112
+    },
+    RandomForest: {
+      accuracy: 0.9607,
+      precision: 0.9300,
+      recall: 0.8500,
+      f1_score: 0.8900,
+      roc_auc: 0.9607,
+      inference_time_ms: 7.751
+    },
+    XGBoost: {
+      accuracy: 0.9794,
+      precision: 0.9500,
+      recall: 0.9000,
+      f1_score: 0.9200,
+      roc_auc: 0.9794,
+      inference_time_ms: 0.459
+    }
+  }
+};
+
 const randomTxn = () => {
   const v = () => +(Math.random() * 4 - 2).toFixed(4);
   const amount = +(Math.random() * 8000 + 100).toFixed(2);
@@ -576,7 +606,7 @@ function Dashboard({ user, onLogout }) {
   const [counter, setCounter] = useState(0);
   const [health, setHealth] = useState({ backend: null, model: null, modelName: "" });
   const [apiOk, setApiOk] = useState(null);
-  const [modelStats, setModelStats] = useState(null);
+  const [modelStats, setModelStats] = useState(STATIC_METRICS);
 
   // System health: poll the real /health endpoint.
   useEffect(() => {
@@ -593,11 +623,9 @@ function Dashboard({ user, onLogout }) {
     return () => clearInterval(iv);
   }, []);
 
-  // Model performance stats for the Models tab.
+  // Model performance stats for the Models tab (strictly static as requested).
   useEffect(() => {
-    axios.get(`${API}/stats`, { timeout: 4000 })
-      .then(({ data }) => setModelStats(data))
-      .catch(() => setModelStats(null));
+    setModelStats(STATIC_METRICS);
   }, []);
 
   useEffect(() => {
@@ -1332,9 +1360,25 @@ function Dashboard({ user, onLogout }) {
                 <span>Model Performance Metrics</span>
               </h3>
               {modelStats && (
-                <span style={{ fontSize: 11, color: modelStats.metrics_source === "measured" ? "#00C49F" : "#FFBB28", fontFamily: "monospace", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  <span className="pulse-glow-dot" style={{ backgroundColor: modelStats.metrics_source === "measured" ? "#00C49F" : "#FFBB28", boxShadow: `0 0 8px ${modelStats.metrics_source === "measured" ? "#00C49F" : "#FFBB28"}` }} />
-                  <span>{modelStats.metrics_source === "measured" ? "Metrics from last training run" : "Estimated — rerun training for exact metrics"}</span>
+                <span style={{
+                  fontSize: 11,
+                  color: modelStats.metrics_source === "measured" ? "#00C49F" : modelStats.metrics_source === "static" ? "#3B82F6" : "#FFBB28",
+                  fontFamily: "monospace",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6
+                }}>
+                  <span className="pulse-glow-dot" style={{
+                    backgroundColor: modelStats.metrics_source === "measured" ? "#00C49F" : modelStats.metrics_source === "static" ? "#3B82F6" : "#FFBB28",
+                    boxShadow: `0 0 8px ${modelStats.metrics_source === "measured" ? "#00C49F" : modelStats.metrics_source === "static" ? "#3B82F6" : "#FFBB28"}`
+                  }} />
+                  <span>
+                    {modelStats.metrics_source === "measured"
+                      ? "Metrics from last training run"
+                      : modelStats.metrics_source === "static"
+                        ? "Static reference metrics (Project Overview)"
+                        : "Estimated — rerun training for exact metrics"}
+                  </span>
                 </span>
               )}
             </div>
@@ -1345,7 +1389,7 @@ function Dashboard({ user, onLogout }) {
             ["RandomForest", "Random Forest", "#34d399"],
             ["XGBoost", "XGBoost Active", "#FFBB28"]].map(([key, name, color]) => {
               const m = modelStats?.models?.[key];
-              const auc = m?.roc_auc ?? m?.accuracy ?? 0;
+              const acc = m?.accuracy ?? 0;
               return (
                 <div key={key} style={{
                   marginBottom: 24, padding: 18,
@@ -1359,7 +1403,7 @@ function Dashboard({ user, onLogout }) {
                   </div>
 
                   <div className="progress-track" style={{ marginBottom: 16, height: 8 }}>
-                    <div style={{ width: `${auc * 100}%`, height: "100%", borderRadius: 6, background: color }} />
+                    <div style={{ width: `${acc * 100}%`, height: "100%", borderRadius: 6, background: color }} />
                   </div>
 
                   {m && (
@@ -1434,7 +1478,7 @@ function Dashboard({ user, onLogout }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="hour" tick={{ fill: "#64748b", fontSize: 9 }} interval={2} />
                   <YAxis tick={{ fill: "#64748b", fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid rgba(255,255,255,0.07)" }} />
+                  <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid rgba(255,255,255,0.07)" }} cursor={false} />
                   <Bar dataKey="fraud" fill="#FF4444" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -1486,7 +1530,7 @@ function Dashboard({ user, onLogout }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="name" tick={{ fill: "#64748b", fontSize: 11 }} />
                   <YAxis tick={{ fill: "#64748b", fontSize: 11 }} allowDecimals={false} />
-                  <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid rgba(255,255,255,0.07)" }} />
+                  <Tooltip contentStyle={{ background: "#0d1526", border: "1px solid rgba(255,255,255,0.07)" }} cursor={false} />
                   <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                     {decisionData.map((d, i) => <Cell key={i} fill={d.fill} />)}
                   </Bar>

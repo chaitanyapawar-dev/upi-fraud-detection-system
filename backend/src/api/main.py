@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import joblib
 import numpy as np
+import pandas as pd
 import json
 import os
 import time
@@ -67,7 +68,8 @@ def _measure_inference_ms(m, n_runs=100):
     if m is None or scaler is None:
         return None
     try:
-        sample = scaler.transform(np.zeros((1, 33)))
+        sample_df = pd.DataFrame(np.zeros((1, 33)), columns=scaler.feature_names_in_)
+        sample = scaler.transform(sample_df)
         for _ in range(5):
             m.predict_proba(sample)
         t0 = time.perf_counter()
@@ -126,7 +128,7 @@ def stats():
 
 @app.post("/predict")
 def predict(txn: Transaction):
-    features = np.array([[
+    features_df = pd.DataFrame([[
         txn.V1, txn.V2, txn.V3, txn.V4, txn.V5,
         txn.V6, txn.V7, txn.V8, txn.V9, txn.V10,
         txn.V11, txn.V12, txn.V13, txn.V14, txn.V15,
@@ -135,8 +137,8 @@ def predict(txn: Transaction):
         txn.V26, txn.V27, txn.V28, txn.amount_log,
         txn.amount_zscore, txn.is_high_amount,
         txn.hour, txn.is_night
-    ]])
-    scaled = scaler.transform(features)
+    ]], columns=scaler.feature_names_in_)
+    scaled = scaler.transform(features_df)
     prob = float(model.predict_proba(scaled)[0][1])
     risk = get_risk_score(prob, txn.is_high_amount,
                           txn.is_night, txn.amount_zscore)
