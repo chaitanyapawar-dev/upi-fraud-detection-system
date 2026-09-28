@@ -21,9 +21,7 @@ import {
   TrendingUp,
   ClipboardList,
   AlertOctagon,
-  Smartphone,
   Lock,
-  Megaphone,
   Ban,
   Loader2,
   ArrowUp,
@@ -37,7 +35,7 @@ import FaultyTerminal from "./components/react-bits/FaultyTerminal";
 import BorderGlow from "./components/react-bits/BorderGlow";
 
 const COLORS = ["#00C49F", "#FFBB28", "#FF4444"];
-const API = "http://localhost:8000";
+const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const USERS = {
   admin: { password: "admin123", role: "admin", name: "Admin User" },
@@ -105,7 +103,7 @@ const getReasonCodes = (amount, hour, is_night, prob) => {
   return reasons;
 };
 
-const getActionPlan = (action, reasons, amount) => {
+const getActionPlan = (action, reasons) => {
   if (action === "ALLOW") return {
     color: "#00C49F",
     icon: <CheckCircle2 size={32} color="#00C49F" />,
@@ -312,7 +310,7 @@ function PayTab() {
       if (!userRisk.isNew && userRisk.deviation > 2) {
         reasons.push({ code: "AMOUNT_DEVIATION", label: `Way above your usual amount (avg: ₹${userRisk.avg})` });
       }
-      const actionPlan = getActionPlan(data.action, reasons, amount);
+      const actionPlan = getActionPlan(data.action, reasons);
 
       setTimeout(() => {
         const txnData = { ...data, reasons, actionPlan, amount, upiId: form.upiId, name: form.name };
@@ -320,7 +318,7 @@ function PayTab() {
         setResult(txnData);
         setStep("result");
       }, 500);
-    } catch (e) {
+    } catch {
       clearInterval(prog);
       setStep("form");
       alert("API not reachable. Make sure FastAPI is running.");
@@ -510,7 +508,6 @@ function PayTab() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {result.actionPlan.actions.map((action, i) => {
-                const isProceed = action.label.includes("Proceed") || action.label.includes("Send");
                 const icon = action.label.includes("Proceed") ? <CreditCard size={14} /> : action.label.includes("Send") ? <FlaskConical size={14} /> : action.label.includes("Cancel") ? <Ban size={14} /> : <Lock size={14} />;
                 return (
                   <button
@@ -606,7 +603,7 @@ function Dashboard({ user, onLogout }) {
   const [counter, setCounter] = useState(0);
   const [health, setHealth] = useState({ backend: null, model: null, modelName: "" });
   const [apiOk, setApiOk] = useState(null);
-  const [modelStats, setModelStats] = useState(STATIC_METRICS);
+  const [modelStats] = useState(STATIC_METRICS);
 
   // System health: poll the real /health endpoint.
   useEffect(() => {
@@ -614,18 +611,13 @@ function Dashboard({ user, onLogout }) {
       try {
         const { data } = await axios.get(`${API}/health`, { timeout: 4000 });
         setHealth({ backend: true, model: !!data.model_loaded, modelName: data.active_model || "" });
-      } catch (e) {
+      } catch {
         setHealth({ backend: false, model: false, modelName: "" });
       }
     };
     checkHealth();
     const iv = setInterval(checkHealth, 8000);
     return () => clearInterval(iv);
-  }, []);
-
-  // Model performance stats for the Models tab (strictly static as requested).
-  useEffect(() => {
-    setModelStats(STATIC_METRICS);
   }, []);
 
   useEffect(() => {
@@ -649,7 +641,7 @@ function Dashboard({ user, onLogout }) {
           time: new Date().toLocaleTimeString(),
           probability: +(data.fraud_probability * 100).toFixed(2),
         }]);
-      } catch (e) { setApiOk(false); }
+      } catch { setApiOk(false); }
     }, 1800);
     return () => clearInterval(interval);
   }, []);
@@ -682,7 +674,7 @@ function Dashboard({ user, onLogout }) {
       clearInterval(prog);
       setTestProgress(100);
       setTimeout(() => setResult(data), 350);
-    } catch (e) {
+    } catch {
       clearInterval(prog);
       setResult({ error: "API not reachable" });
     }
@@ -942,7 +934,7 @@ function Dashboard({ user, onLogout }) {
 
       {/* STATS Top KPI Cards with BorderGlow individual wrap */}
       <div style={{ display: "flex", gap: 16, marginBottom: 28, flexWrap: "wrap" }}>
-        {kpis.map(({ key, label, val, color, glowClass, glowColor, icon, delta, sub }) => {
+        {kpis.map(({ label, val, glowClass, glowColor, icon, delta, sub }) => {
           // Allowed increase (delta > 0): green, Blocked increase (delta > 0): red, Challenged: amber
           const isAllowed = label === "Allowed";
           const isBlocked = label === "Blocked";

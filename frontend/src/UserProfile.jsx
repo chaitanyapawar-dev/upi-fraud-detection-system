@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useState } from "react";
 import { User, ClipboardList } from "lucide-react";
 import BorderGlow from "./components/react-bits/BorderGlow";
